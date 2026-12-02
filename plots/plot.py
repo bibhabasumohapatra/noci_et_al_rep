@@ -33,7 +33,8 @@ def load(arch, L, alpha):
 
 
 def fig1(arch, alphas=SPEC_ALPHAS, out=None):
-    fig, ax = plt.subplots(len(alphas), 5, figsize=(24, 3.75 * len(alphas)), sharex=True, squeeze=False)
+    fig, ax = plt.subplots(len(alphas), 5, figsize=(24, 3.75 * len(alphas)), sharex=True, squeeze=False,
+                           layout="constrained")
     word = "Depth" if arch == "deep" else "Loops"
     for r, alpha in enumerate(alphas):
         stars, vocab = [], None
@@ -76,7 +77,6 @@ def fig1(arch, alphas=SPEC_ALPHAS, out=None):
     fig.supxlabel("Training steps")
     fig.supylabel("Tokens average cosine angle")
     fig.suptitle(f"{arch.upper()} POST-LN Transformer, IWSLT'14 De-En, Adam")
-    fig.tight_layout()
     fig.savefig(out or f"fig1_{arch}.png", dpi=150)
     plt.close(fig)
 
