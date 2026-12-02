@@ -1,0 +1,16 @@
+== taylor2
+deep_L6_a1 {'cos0': 0.8478, 'cos10k': 0.0867, 'nll2k': 4.9797, 'nll10k': 2.2843}
+deep_L8_a1 {'cos0': 0.9208, 'cos10k': 1.0, 'nll2k': 5.1082, 'nll10k': 3.5789}
+deep_L12_a1 {'cos0': 0.9825, 'cos10k': 1.0, 'nll2k': 6.46, 'nll10k': 6.2562}
+deep_L24_a1 {'cos0': 0.9999, 'cos10k': 1.0, 'nll2k': 6.5155, 'nll10k': 6.3781}
+deep_L6_asqrtL {'cos0': 0.3172, 'cos10k': 0.0819, 'nll2k': 4.3939, 'nll10k': 1.8847}
+deep_L8_asqrtL {'cos0': 0.3046, 'cos10k': 0.047, 'nll2k': 4.3427, 'nll10k': 1.8183}
+deep_L12_asqrtL {'cos0': 0.3085, 'cos10k': 0.043, 'nll2k': 4.3065, 'nll10k': 1.7411}
+deep_L24_asqrtL {'cos0': 0.3076, 'cos10k': -0.008, 'nll2k': 4.2245, 'nll10k': 1.6313}
+== sgd
+deep_L12_ainvL {'rho0': 0.1571, 'kappa0': 68.0107, 'kappa10k': 49.8731, 'cos10k': 0.105, 'nll2k': 6.1368, 'nll10k': 5.4862}
+deep_L12_asqrtL {'rho0': 0.3084, 'kappa0': 125.6099, 'kappa10k': 76.3917, 'cos10k': 0.1423, 'nll2k': 5.8404, 'nll10k': 5.1637}
+deep_L6_a1 {'rho0': 0.8481, 'kappa0': 1390.1325, 'kappa10k': 4698.1317, 'cos10k': 0.9311, 'nll2k': 5.9191, 'nll10k': 5.2097}
+deep_L8_a1 {'rho0': 0.9208, 'kappa0': 2879.0624, 'kappa10k': 14613.5659, 'cos10k': 0.9755, 'nll2k': 6.375, 'nll10k': 5.4066}
+deep_L12_a1 {'rho0': 0.9826, 'kappa0': 13394.4566, 'kappa10k': 107027.3081, 'cos10k': 0.9971, 'nll2k': 6.4291, 'nll10k': 6.0906}
+wrote fig_lin.png fig_sgd.png fig_kappa_loss.png results_all.json

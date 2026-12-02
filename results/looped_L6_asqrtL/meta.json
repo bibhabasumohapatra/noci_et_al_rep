@@ -1,0 +1,41 @@
+{
+ "run": "looped_L6_asqrtL",
+ "src_vocab": 8848,
+ "tgt_vocab": 6632,
+ "params_total": 15282176,
+ "params_enc": 3152384,
+ "params_dec": 4204032,
+ "params_one_enc_layer": 3152384,
+ "params_one_dec_layer": 4204032,
+ "args": {
+  "arch": "looped",
+  "L": 6,
+  "alpha": "sqrtL",
+  "data_dir": "data/iwslt14.tokenized.de-en",
+  "out_dir": "results",
+  "seed": 0,
+  "d": 512,
+  "ffn": 2048,
+  "heads": 4,
+  "dropout": 0.3,
+  "attn_dropout": 0.1,
+  "relu_dropout": 0.1,
+  "label_smoothing": 0.1,
+  "lr": 0.0007,
+  "warmup": 6000,
+  "warmup_init_lr": 1e-07,
+  "weight_decay": 0.0001,
+  "max_tokens": 4096,
+  "max_updates": 10000,
+  "log_every": 100,
+  "probe_size": 64,
+  "init_only": false,
+  "init_seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ]
+ }
+}

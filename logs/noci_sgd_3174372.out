@@ -1,0 +1,23 @@
+{"run": "deep_L12_asqrtL_sgd_lr1", "src_vocab": 8848, "tgt_vocab": 6632, "params_total": 96202752, "params_enc": 37828608, "params_dec": 50448384, "params_one_enc_layer": 3152384, "params_one_dec_layer": 4204032, "args": {"arch": "deep", "L": 12, "alpha": "sqrtL", "data_dir": "data/iwslt14.tokenized.de-en", "out_dir": "results_sgd_sweep", "seed": 0, "d": 512, "ffn": 2048, "heads": 4, "dropout": 0.3, "attn_dropout": 0.1, "relu_dropout": 0.1, "label_smoothing": 0.1, "lr": 1.0, "warmup": 500, "warmup_init_lr": 1e-07, "weight_decay": 0.0001, "max_tokens": 4096, "max_updates": 3000, "log_every": 100, "probe_size": 64, "ffn_init": "xavier", "attn": "softmax", "optim": "sgd", "momentum": 0.0, "spectrum": true, "init_archs": ["deep", "looped"], "init_only": false, "init_seeds": [0, 1, 2, 3, 4], "diag": false, "instrument": false}}
+step 100 nll 7.862 last-cos 0.610
+step 200 nll 8.769 last-cos 0.943
+step 300 nll 6.726 last-cos 0.937
+step 400 nll 6.738 last-cos 0.929
+Traceback (most recent call last):
+  File "/mnt/lustre/home/hein/hof862/NCDL/noci_et_al_rep/train.py", line 547, in <module>
+    main()
+  File "/mnt/lustre/home/hein/hof862/NCDL/noci_et_al_rep/train.py", line 543, in main
+    train(a, sd, td, probe_src, device)
+  File "/mnt/lustre/home/hein/hof862/NCDL/noci_et_al_rep/train.py", line 483, in train
+    rec["spec"] = enc_spectrum(model, probe_src)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/lustre/work/hein/hof862/.conda/noci/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 158, in no_grad
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/lustre/home/hein/hof862/NCDL/noci_et_al_rep/train.py", line 339, in enc_spectrum
+    return spectrum_stats(outs[-1], ~pad)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/lustre/home/hein/hof862/NCDL/noci_et_al_rep/train.py", line 301, in spectrum_stats
+    ev = torch.linalg.eigvalsh(xs @ xs.T).clamp_min(0)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch._C._LinAlgError: linalg.eigh: The algorithm failed to converge because the input matrix is ill-conditioned or has too many repeated eigenvalues (error code: 1).

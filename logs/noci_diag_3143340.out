@@ -1,0 +1,18 @@
+{"unigram_entropy_nats": 6.43481917053229, "unigram_entropy_bits": 9.283481706344167, "ln_vocab": 8.79966169681513, "log2_vocab": 12.69522829149575}
+arch L alpha | last-layer step-0 cos (mean over seeds): probe/no-drop probe/drop train/no-drop train/drop
+deep 6 1 | 0.838 0.452 0.845 0.454
+deep 8 1 | 0.923 0.484 0.928 0.487
+deep 12 1 | 0.985 0.511 0.986 0.512
+deep 24 1 | 1.000 0.506 1.000 0.504
+deep 6 sqrtL | 0.317 0.219 0.330 0.228
+deep 8 sqrtL | 0.323 0.224 0.337 0.234
+deep 12 sqrtL | 0.321 0.222 0.334 0.232
+deep 24 sqrtL | 0.319 0.221 0.330 0.229
+looped 6 1 | 0.955 0.731 0.958 0.733
+looped 8 1 | 0.988 0.764 0.989 0.764
+looped 12 1 | 0.999 0.780 0.999 0.779
+looped 24 1 | 1.000 0.785 1.000 0.783
+looped 6 sqrtL | 0.630 0.525 0.647 0.542
+looped 8 sqrtL | 0.708 0.609 0.723 0.623
+looped 12 sqrtL | 0.812 0.724 0.823 0.737
+looped 24 sqrtL | 0.938 0.876 0.942 0.881

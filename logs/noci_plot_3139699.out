@@ -1,0 +1,22 @@
+| arch | L | α | step-0 last-layer cos | final train loss (nats) | final step |
+|---|---|---|---|---|---|
+| deep | 6 | 1 | 0.848 | 2.274 | 10000 |
+| deep | 8 | 1 | 0.921 | 3.596 | 10000 |
+| deep | 12 | 1 | 0.983 | 6.348 | 10000 |
+| deep | 24 | 1 | 1.000 | 6.333 | 10000 |
+| deep | 6 | sqrtL | 0.317 | 1.883 | 10000 |
+| deep | 8 | sqrtL | 0.305 | 1.809 | 10000 |
+| deep | 12 | sqrtL | 0.308 | 1.747 | 10000 |
+| deep | 24 | sqrtL | 0.307 | 1.657 | 10000 |
+| looped | 6 | 1 | 0.951 | 2.161 | 10000 |
+| looped | 8 | 1 | 0.987 | 3.380 | 10000 |
+| looped | 12 | 1 | 0.999 | 6.423 | 10000 |
+| looped | 24 | 1 | 1.000 | 6.462 | 10000 |
+| looped | 6 | sqrtL | 0.610 | 1.982 | 10000 |
+| looped | 8 | sqrtL | 0.689 | 1.935 | 10000 |
+| looped | 12 | sqrtL | 0.797 | 1.865 | 10000 |
+| looped | 24 | sqrtL | 0.931 | 1.845 | 10000 |
+-rw-r--r-- 1 hof862 hein 744446 Nov 20 01:25 fig1_deep.png
+-rw-r--r-- 1 hof862 hein 883013 Nov 20 01:25 fig1_looped.png
+-rw-r--r-- 1 hof862 hein  53628 Nov 20 01:25 fig_init.png
+-rw-r--r-- 1 hof862 hein    819 Nov 20 01:25 RESULTS_table.md
