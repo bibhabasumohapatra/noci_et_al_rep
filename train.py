@@ -207,6 +207,17 @@ class Seq2Seq(nn.Module):
                 outs.append(x)
         return x, pad, outs
 
+    def decode(self, src, prev, keep_layers=False):
+        """EXTENSION (--dec_cos): decoder pass that can keep every decoder layer/loop output."""
+        mem, spad, _ = self.encode(src)
+        y, tpad = self.embed(prev, self.tgt_emb)
+        outs = []
+        for i in range(self.L):
+            y = self.layer(self.dec, i)(y, tpad, mem, spad, self.alpha)
+            if keep_layers:
+                outs.append(y)
+        return y, tpad, outs
+
     def forward(self, src, prev):
         mem, spad, _ = self.encode(src)
         y, tpad = self.embed(prev, self.tgt_emb)
@@ -232,6 +243,19 @@ def layer_cosines(model, probe_src, dropout=False):
         m = keep[:, :, None] * keep[:, None, :]
         off = (C * m).sum((1, 2)) - (C.diagonal(dim1=1, dim2=2) * keep).sum(1)
         res.append((off / (n * (n - 1))).mean().item())
+    model.train(was_training)
+    return res
+
+
+@torch.no_grad()
+def dec_layer_cosines(model, probe_src, probe_prev):
+    """EXTENSION (--dec_cos): same metric as layer_cosines, but per DECODER layer/loop, on the
+    probe's target-side decoder inputs (EOS + target[:-1]); eval mode, no grad."""
+    was_training = model.training
+    model.train(False)
+    _, tpad, outs = model.decode(probe_src, probe_prev, keep_layers=True)
+    keep = (~tpad).float()
+    res = [_offdiag_cos(x.double(), keep) for x in outs]
     model.train(was_training)
     return res
 
@@ -376,7 +400,7 @@ def n_params(m):
 
 
 # ----------------------------------------------------------------------------- main
-def init_check(a, sd, td, probe_src, device):
+def init_check(a, sd, td, probe_src, device, probe_prev=None):
     out = os.path.join(a.out_dir, "init", "init_cosines.jsonl")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
@@ -388,7 +412,10 @@ def init_check(a, sd, td, probe_src, device):
                         torch.manual_seed(seed)
                         model = Seq2Seq(b, len(sd), len(td)).to(device)
                         cos = layer_cosines(model, probe_src)
-                        f.write(json.dumps({"arch": arch, "L": L, "alpha": alpha, "seed": seed, "cos": cos}) + "\n")
+                        rec = {"arch": arch, "L": L, "alpha": alpha, "seed": seed, "cos": cos}
+                        if probe_prev is not None:
+                            rec["cos_dec"] = dec_layer_cosines(model, probe_src, probe_prev)
+                        f.write(json.dumps(rec) + "\n")
                         print(arch, L, alpha, seed, f"last-layer cos {cos[-1]:.4f}", flush=True)
 
 
@@ -434,7 +461,7 @@ def diagnostics(a, sd, td, probe_src, device):
                 print(arch, L, alpha, "|", " ".join(f"{x:.3f}" for x in v), flush=True)
 
 
-def train(a, sd, td, probe_src, device):
+def train(a, sd, td, probe_src, device, probe_prev=None):
     torch.manual_seed(a.seed)
     model = Seq2Seq(a, len(sd), len(td)).to(device)
     one_enc, one_dec = n_params(EncLayer(a)), n_params(DecLayer(a))
@@ -460,6 +487,8 @@ def train(a, sd, td, probe_src, device):
     V, eps = len(td), a.label_smoothing
     log = open(os.path.join(out_dir, "metrics.jsonl"), "w")
     rec0 = {"step": 0, "cos": layer_cosines(model, probe_src)}
+    if probe_prev is not None:
+        rec0["cos_dec"] = dec_layer_cosines(model, probe_src, probe_prev)
     if a.instrument:
         rec0["stats"] = layer_stats(model, probe_src)
     if a.spectrum:
@@ -497,6 +526,8 @@ def train(a, sd, td, probe_src, device):
             if step % a.log_every == 0:
                 rec = {"step": step, "cos": layer_cosines(model, probe_src),
                        "train_nll": float(np.mean(window[-a.log_every:]))}
+                if probe_prev is not None:
+                    rec["cos_dec"] = dec_layer_cosines(model, probe_src, probe_prev)
                 if a.instrument:
                     rec["stats"] = layer_stats(model, probe_src)
                     if step in (4000, 6000, 10000):
@@ -505,7 +536,8 @@ def train(a, sd, td, probe_src, device):
                     rec["spec"] = enc_spectrum(model, probe_src)
                 log.write(json.dumps(rec) + "\n")
                 log.flush()
-                print(f"step {step} nll {rec['train_nll']:.3f} last-cos {rec['cos'][-1]:.3f}", flush=True)
+                print(f"step {step} nll {rec['train_nll']:.3f} last-cos {rec['cos'][-1]:.3f}"
+                      + (f" last-dec-cos {rec['cos_dec'][-1]:.3f}" if "cos_dec" in rec else ""), flush=True)
                 window = []
             if step >= a.max_updates:
                 break
@@ -550,6 +582,9 @@ def main():
     p.add_argument("--init_only", action="store_true", help="step-0 cosines, all configs, seeds 0-4")
     p.add_argument("--init_seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     p.add_argument("--diag", action="store_true", help="paper-mismatch diagnostics, no training")
+    p.add_argument("--dec_cos", action="store_true",
+                   help="EXTENSION: also log per-decoder-layer token cosine ('cos_dec'), probe = same 64 "
+                        "validation pairs, decoder input = EOS + target[:-1]")
     p.add_argument("--instrument", action="store_true",
                    help="DIAGNOSTIC: extra last-layer stats per log step + checkpoints at 4k/6k/10k")
     a = p.parse_args()
@@ -557,14 +592,16 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     sd = Dictionary(f"{a.data_dir}/train.de")
     td = Dictionary(f"{a.data_dir}/train.en")
-    vsrc, _ = load_split(a.data_dir, "valid", sd, td)
-    probe_src, _, _ = collate(list(range(a.probe_size)), vsrc, vsrc, device)
+    vsrc, vtgt = load_split(a.data_dir, "valid", sd, td)
+    probe_src, probe_prev, _ = collate(list(range(a.probe_size)), vsrc, vtgt, device)  # probe_src unchanged vs. before
+    if not a.dec_cos:
+        probe_prev = None
     if a.diag:
         diagnostics(a, sd, td, probe_src, device)
     elif a.init_only:
-        init_check(a, sd, td, probe_src, device)
+        init_check(a, sd, td, probe_src, device, probe_prev)
     else:
-        train(a, sd, td, probe_src, device)
+        train(a, sd, td, probe_src, device, probe_prev)
 
 
 if __name__ == "__main__":
